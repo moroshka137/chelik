@@ -174,6 +174,11 @@
   .err{color:var(--danger);font-size:13px;min-height:18px;margin-top:6px}
   .ok-msg{color:var(--ok);font-size:13px;margin-top:6px}
 
+  /* candidate card (для восстановления) */
+  .cand-card{cursor:pointer;border:1px solid var(--border);border-radius:8px;
+    margin-bottom:6px;padding:10px 12px;transition:.15s}
+  .cand-card:hover{background:var(--accent2);border-color:var(--accent)}
+
   /* ============ MODAL ============ */
   .modal-bg{position:fixed;inset:0;background:rgba(20,25,50,.55);display:none;
     align-items:center;justify-content:center;z-index:50;padding:16px;backdrop-filter:blur(3px)}
@@ -331,9 +336,12 @@
     <h1>StudyNotes</h1>
     <div class="sub">Умные конспекты для школы</div>
 
+    <!-- ВХОД -->
     <div id="loginForm">
-      <div class="field"><label>Логин или Email</label><input id="lLogin" autocomplete="username"></div>
-      <div class="field"><label>Пароль</label><input id="lPass" type="password" autocomplete="current-password"></div>
+      <div class="field"><label>Логин или Email</label>
+        <input id="lLogin" autocomplete="username"></div>
+      <div class="field"><label>Пароль</label>
+        <input id="lPass" type="password" autocomplete="current-password"></div>
       <div class="err" id="lErr"></div>
       <button class="btn" style="width:100%;margin-top:8px" id="loginBtn">Войти</button>
       <div class="switch">
@@ -342,6 +350,7 @@
       </div>
     </div>
 
+    <!-- РЕГИСТРАЦИЯ -->
     <div id="regForm" style="display:none">
       <div class="field"><label>Логин (a-z, 0-9, _)</label><input id="rLogin"></div>
       <div class="field"><label>Email</label><input id="rEmail" type="email"></div>
@@ -349,7 +358,7 @@
         <input id="rPass" type="password" autocomplete="new-password"></div>
       <div class="field"><label>Повторите пароль</label>
         <input id="rPass2" type="password" autocomplete="new-password"></div>
-      <div class="field"><label>Секретный вопрос (для восстановления)</label>
+      <div class="field"><label>Секретный вопрос</label>
         <select id="rQuest">
           <option>Девичья фамилия матери</option>
           <option>Имя первого питомца</option>
@@ -363,20 +372,48 @@
       <div class="switch">Уже есть аккаунт? <b id="toLogin">Войти</b></div>
     </div>
 
+    <!-- ВОССТАНОВЛЕНИЕ -->
     <div id="forgotForm" style="display:none">
-      <div class="field"><label>Логин или Email</label><input id="fLogin"></div>
-      <button class="btn ghost" style="width:100%;margin-top:6px" id="findBtn">Найти аккаунт</button>
-      <div id="fStep2" style="display:none;margin-top:14px">
-        <div class="field"><label id="fQuestLabel">Секретный вопрос</label>
-          <input id="fAns"></div>
-        <div class="field"><label>Новый пароль</label>
-          <input id="fNewPass" type="password"></div>
+      <div id="fStep1">
+        <div class="field">
+          <label>Логин или Email</label>
+          <input id="fLogin" placeholder="ivan_99 или ivan@mail.ru" autocomplete="username">
+        </div>
+        <button class="btn ghost" style="width:100%;margin-top:6px" id="findBtn">
+          🔍 Найти аккаунт
+        </button>
+        <div id="fCandidates" style="margin-top:12px"></div>
       </div>
+
+      <div id="fStep2" style="display:none;margin-top:14px">
+        <div style="background:var(--accent2);padding:10px 14px;border-radius:10px;
+                    margin-bottom:12px;font-size:13px">
+          Аккаунт: <b id="fFoundLogin">—</b>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px" id="fFoundEmail"></div>
+        </div>
+        <div class="field">
+          <label id="fQuestLabel">Секретный вопрос</label>
+          <input id="fAns" placeholder="Ваш ответ" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Новый пароль (от 4 символов)</label>
+          <input id="fNewPass" type="password" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label>Повторите новый пароль</label>
+          <input id="fNewPass2" type="password" autocomplete="new-password">
+        </div>
+      </div>
+
       <div class="err" id="fErr"></div>
       <div class="ok-msg" id="fOk"></div>
+
       <button class="btn" style="width:100%;margin-top:14px;display:none" id="resetBtn">
-        Сменить пароль</button>
-      <div class="switch"><b id="toLogin2">← Вернуться ко входу</b></div>
+        🔑 Сменить пароль
+      </button>
+      <div class="switch">
+        <b id="toLogin2">← Вернуться ко входу</b>
+      </div>
     </div>
 
     <div style="font-size:11px;color:#b0b5cc;margin-top:18px;line-height:1.5">
@@ -390,7 +427,6 @@
 <button class="burger" id="burger">☰</button>
 <div class="overlay" id="overlay"></div>
 
-<!-- Companion mascot -->
 <div class="companion" id="companion" title="Привет! Я твой крысёныш">
   <svg viewBox="0 0 240 240" width="100%" height="100%"><use href="#mouse"/></svg>
 </div>
@@ -522,7 +558,7 @@
 
       <div class="row">
         <div class="field" style="flex:2">
-          <label>Модель Whisper (для файлов и записей)</label>
+          <label>Модель Whisper (для файлов)</label>
           <select id="whisperModel">
             <option value="Xenova/whisper-tiny">Tiny — быстро, ~40 МБ</option>
             <option value="Xenova/whisper-base" selected>Base — баланс, ~150 МБ</option>
@@ -632,7 +668,7 @@ function sanitizeHTML(html){
 }
 
 /* ============================================================
-   1. АВТОРИЗАЦИЯ + ВОССТАНОВЛЕНИЕ
+   1. АВТОРИЗАЦИЯ
    ============================================================ */
 const USERS_KEY = 'sn_users';
 const SESSION_KEY = 'sn_session';
@@ -689,7 +725,6 @@ async function doLogin(){
   err.textContent = '';
 
   const users = loadUsers();
-  // искать по логину или email
   let login = users[raw] ? raw : Object.keys(users).find(k => users[k].email === raw);
   if(!login) return err.textContent = 'Пользователь не найден';
   const hash = await sha256(pass);
@@ -698,47 +733,6 @@ async function doLogin(){
   localStorage.setItem(SESSION_KEY, login);
   startSession(login);
 }
-
-/* ---- Восстановление пароля ---- */
-let resetTarget = null;
-
-$('findBtn').onclick = () => {
-  const raw = $('fLogin').value.trim().toLowerCase();
-  const err = $('fErr'), ok = $('fOk');
-  err.textContent = ''; ok.textContent = '';
-
-  const users = loadUsers();
-  const login = users[raw] ? raw : Object.keys(users).find(k => users[k].email === raw);
-  if(!login){
-    err.textContent = 'Аккаунт не найден';
-    $('fStep2').style.display = 'none';
-    $('resetBtn').style.display = 'none';
-    return;
-  }
-  resetTarget = login;
-  $('fQuestLabel').textContent = users[login].quest;
-  $('fStep2').style.display = '';
-  $('resetBtn').style.display = '';
-};
-
-$('resetBtn').onclick = async () => {
-  const ans = $('fAns').value.trim().toLowerCase();
-  const np = $('fNewPass').value;
-  const err = $('fErr'), ok = $('fOk');
-  err.textContent = ''; ok.textContent = '';
-
-  if(!resetTarget) return err.textContent = 'Сначала найдите аккаунт';
-  const users = loadUsers();
-  const u = users[resetTarget];
-  if(await sha256(ans) !== u.ansHash) return err.textContent = 'Неверный ответ';
-  if(np.length < 4) return err.textContent = 'Пароль минимум 4 символа';
-
-  u.hash = await sha256(np);
-  saveUsers(users);
-  ok.textContent = '✅ Пароль изменён. Можете войти.';
-  $('fStep2').style.display = 'none';
-  $('resetBtn').style.display = 'none';
-};
 
 function startSession(login){
   CURRENT_USER = login;
@@ -762,16 +756,216 @@ function logout(){
 $('toReg').onclick    = () => showAuthTab('regForm');
 $('toLogin').onclick  = () => showAuthTab('loginForm');
 $('toLogin2').onclick = () => showAuthTab('loginForm');
-$('toForgot').onclick = () => showAuthTab('forgotForm');
 $('loginBtn').onclick = doLogin;
 $('regBtn').onclick   = doRegister;
 $('logoutBtn').onclick = logout;
-[$('lPass')].forEach(i => i.addEventListener('keydown', e => {
+$('lPass').addEventListener('keydown', e => {
   if(e.key === 'Enter') doLogin();
-}));
+});
 
 /* ============================================================
-   2. ХРАНИЛИЩЕ
+   2. ВОССТАНОВЛЕНИЕ ПАРОЛЯ — улучшенный поиск
+   ============================================================ */
+let resetTarget = null;
+
+const BRUTE_KEY = 'sn_brute';
+function getBrute(){ return JSON.parse(localStorage.getItem(BRUTE_KEY) || '{}'); }
+function saveBrute(b){ localStorage.setItem(BRUTE_KEY, JSON.stringify(b)); }
+
+function recordFail(kind, key){
+  const b = getBrute();
+  const rec = b[kind]?.[key] || { count:0, until:0 };
+  rec.count++;
+  if(rec.count >= 5){
+    rec.until = Date.now() + 5*60*1000;
+    rec.count = 0;
+  }
+  b[kind] ??= {};
+  b[kind][key] = rec;
+  saveBrute(b);
+  return rec;
+}
+function isBlocked(kind, key){
+  const rec = getBrute()[kind]?.[key];
+  if(!rec || !rec.until) return 0;
+  const left = rec.until - Date.now();
+  return left > 0 ? left : 0;
+}
+function clearBrute(kind, key){
+  const b = getBrute();
+  if(b[kind]?.[key]){ delete b[kind][key]; saveBrute(b); }
+}
+function fmtTime(ms){
+  const s = Math.ceil(ms/1000);
+  return s > 60 ? `${Math.ceil(s/60)} мин` : `${s} сек`;
+}
+function normalizeQuery(q){
+  return q.trim().toLowerCase().replace(/\s+/g,'').replace(/^@/,'');
+}
+function maskEmail(email){
+  if(!email || !email.includes('@')) return email || '—';
+  const [name, dom] = email.split('@');
+  if(name.length <= 2) return name[0] + '*@' + dom;
+  return name.slice(0,2) + '***@' + dom;
+}
+function findUsers(query){
+  const q = normalizeQuery(query);
+  if(!q) return { exact:null, candidates:[] };
+
+  const users = loadUsers();
+  const allKeys = Object.keys(users);
+
+  if(users[q]) return { exact:q, candidates:[] };
+  const exactByEmail = allKeys.find(k => (users[k].email || '') === q);
+  if(exactByEmail) return { exact:exactByEmail, candidates:[] };
+
+  const candidates = allKeys.filter(k => {
+    const login = k.toLowerCase();
+    const email = (users[k].email || '').toLowerCase();
+    return login.includes(q) || email.includes(q);
+  });
+  return { exact:null, candidates };
+}
+
+$('toForgot').onclick = () => {
+  showAuthTab('forgotForm');
+  resetTarget = null;
+  $('fStep1').style.display = '';
+  $('fStep2').style.display = 'none';
+  $('resetBtn').style.display = 'none';
+  $('fCandidates').innerHTML = '';
+  $('fLogin').value = '';
+  $('fAns').value = '';
+  $('fNewPass').value = '';
+  $('fNewPass2').value = '';
+};
+
+$('findBtn').onclick = () => {
+  const raw = $('fLogin').value.trim();
+  const err = $('fErr'), ok = $('fOk');
+  err.textContent = ''; ok.textContent = '';
+  $('fCandidates').innerHTML = '';
+
+  const block = isBlocked('find', 'global');
+  if(block) return err.textContent = `⏳ Слишком много попыток. Подождите ${fmtTime(block)}.`;
+
+  if(!normalizeQuery(raw)){
+    recordFail('find','global');
+    return err.textContent = 'Введите логин или email';
+  }
+
+  const { exact, candidates } = findUsers(raw);
+
+  if(exact){
+    const users = loadUsers();
+    resetTarget = exact;
+    $('fFoundLogin').textContent = exact;
+    $('fFoundEmail').textContent = users[exact].email
+      ? '📧 ' + maskEmail(users[exact].email) : '';
+    $('fQuestLabel').textContent = users[exact].quest;
+    $('fStep1').style.display = 'none';
+    $('fStep2').style.display = '';
+    $('resetBtn').style.display = '';
+    $('fAns').value = '';
+    $('fNewPass').value = '';
+    $('fNewPass2').value = '';
+    clearBrute('find','global');
+    bubbleSay('Аккаунт найден! Ответьте на вопрос 🐭');
+    return;
+  }
+
+  if(candidates.length){
+    clearBrute('find','global');
+    $('fCandidates').innerHTML = `
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">
+        Похожие аккаунты — выберите ваш:
+      </div>
+      ${candidates.slice(0,10).map(k => {
+        const u = loadUsers()[k];
+        return `<div class="cand-card" data-cand="${k}">
+          <div style="font-weight:600">${esc(k)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">
+            ${u.email ? maskEmail(u.email) : 'без email'}
+          </div>
+        </div>`;
+      }).join('')}
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">
+        Если вас нет в списке — проверьте написание или создайте новый аккаунт.
+      </div>`;
+
+    $('fCandidates').querySelectorAll('[data-cand]').forEach(el => {
+      el.onclick = () => {
+        const k = el.dataset.cand;
+        const users = loadUsers();
+        resetTarget = k;
+        $('fFoundLogin').textContent = k;
+        $('fFoundEmail').textContent = users[k].email
+          ? '📧 ' + maskEmail(users[k].email) : '';
+        $('fQuestLabel').textContent = users[k].quest;
+        $('fStep1').style.display = 'none';
+        $('fStep2').style.display = '';
+        $('resetBtn').style.display = '';
+        $('fAns').value = '';
+        $('fNewPass').value = '';
+        $('fNewPass2').value = '';
+      };
+    });
+    return;
+  }
+
+  recordFail('find','global');
+  err.textContent = '❌ Аккаунт не найден. Проверьте логин/email или зарегистрируйтесь.';
+};
+
+$('resetBtn').onclick = async () => {
+  const err = $('fErr'), ok = $('fOk');
+  err.textContent = ''; ok.textContent = '';
+
+  if(!resetTarget) return err.textContent = 'Сначала найдите аккаунт';
+
+  const block = isBlocked('reset', resetTarget);
+  if(block) return err.textContent =
+    `⏳ Слишком много неверных ответов. Подождите ${fmtTime(block)}.`;
+
+  const ans = $('fAns').value.trim().toLowerCase();
+  const np  = $('fNewPass').value;
+  const np2 = $('fNewPass2').value;
+
+  if(!ans)          return err.textContent = 'Введите ответ на секретный вопрос';
+  if(np.length < 4) return err.textContent = 'Пароль минимум 4 символа';
+  if(np !== np2)    return err.textContent = 'Пароли не совпадают';
+
+  const users = loadUsers();
+  const u = users[resetTarget];
+  if(!u) return err.textContent = 'Аккаунт не найден';
+
+  const ansHash = await sha256(ans);
+  if(ansHash !== u.ansHash){
+    const rec = recordFail('reset', resetTarget);
+    await new Promise(r => setTimeout(r, 600));
+    if(rec.until > Date.now()){
+      return err.textContent = '⏳ 5 неверных ответов. Попробуйте через 5 минут.';
+    }
+    return err.textContent = `❌ Неверный ответ. Осталось попыток: ${5 - rec.count}`;
+  }
+
+  u.hash = await sha256(np);
+  saveUsers(users);
+  clearBrute('reset', resetTarget);
+
+  ok.textContent = '✅ Пароль изменён. Войдите с новым паролем.';
+  bubbleSay('Пароль изменён! 🔑');
+
+  resetTarget = null;
+  $('fStep1').style.display = '';
+  $('fStep2').style.display = 'none';
+  $('resetBtn').style.display = 'none';
+  $('fCandidates').innerHTML = '';
+  $('fLogin').value = '';
+};
+
+/* ============================================================
+   3. ХРАНИЛИЩЕ
    ============================================================ */
 let DB = {};
 const saveDB = () => localStorage.setItem(dbKey(), JSON.stringify(DB));
@@ -783,7 +977,7 @@ const DEFAULT_SUBJECTS = ['Алгебра','Геометрия','Русский 
 let cur = { cls:null, subj:null, topic:null, view:'notes', favOnly:false, query:'' };
 
 /* ============================================================
-   3. САЙДБАР
+   4. САЙДБАР
    ============================================================ */
 function renderClasses(){
   const el = $('classes');
@@ -816,7 +1010,7 @@ function renderTopics(){
 }
 
 /* ============================================================
-   4. СБОР КОНСПЕКТОВ
+   5. СБОР КОНСПЕКТОВ
    ============================================================ */
 function collectNotes(filter){
   const out = [];
@@ -832,7 +1026,6 @@ function collectNotes(filter){
   }
   return out.sort((a,b) => new Date(b.date) - new Date(a.date));
 }
-
 function matchQuery(n, q){
   if(!q) return true;
   q = q.toLowerCase();
@@ -845,7 +1038,7 @@ function matchQuery(n, q){
 }
 
 /* ============================================================
-   5. КОНТЕНТ
+   6. КОНТЕНТ
    ============================================================ */
 function renderContent(){
   const content = $('content');
@@ -975,7 +1168,7 @@ function renderAll(){
 }
 
 /* ============================================================
-   6. ГРАФ
+   7. ГРАФ
    ============================================================ */
 let graphState = null;
 
@@ -1161,7 +1354,7 @@ function openNode(n){
 }
 
 /* ============================================================
-   7. МОБИЛЬНОЕ МЕНЮ
+   8. МОБИЛЬНОЕ МЕНЮ
    ============================================================ */
 const sidebar = $('sidebar'), overlay = $('overlay');
 $('burger').onclick = () => { sidebar.classList.add('open'); overlay.classList.add('on'); };
@@ -1169,7 +1362,7 @@ overlay.onclick = closeSidebar;
 function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('on'); }
 
 /* ============================================================
-   8. НАВИГАЦИЯ
+   9. НАВИГАЦИЯ
    ============================================================ */
 $('navNotes').onclick = () => { cur = {...cur, view:'notes', favOnly:false}; closeSidebar(); renderAll(); };
 $('navFav').onclick   = () => { cur = {...cur, view:'favorites', favOnly:true}; closeSidebar(); renderAll(); };
@@ -1189,7 +1382,6 @@ $('navExport').onclick = () => {
   closeSidebar();
   bubbleSay('Экспортировал! Отправь файл другу 📤');
 };
-
 $('navImport').onclick = () => {
   const input = document.createElement('input');
   input.type = 'file';
@@ -1213,7 +1405,6 @@ $('navImport').onclick = () => {
   input.click();
   closeSidebar();
 };
-
 function mergeDB(other){
   for(const cls of Object.keys(other)){
     DB[cls] ??= {};
@@ -1231,7 +1422,7 @@ function mergeDB(other){
 }
 
 /* ============================================================
-   9. КРЫСА-КОМПАНЬОН
+   10. КРЫСА-КОМПАНЬОН
    ============================================================ */
 const companion = $('companion');
 const bubble = $('bubble');
@@ -1263,7 +1454,6 @@ function bubbleSay(text, ms = 3000){
     companion.classList.remove('speaking');
   }, ms);
 }
-
 function sayHello(){
   const users = loadUsers();
   const created = users[CURRENT_USER]?.created;
@@ -1271,7 +1461,6 @@ function sayHello(){
   bubbleSay(isNew ? 'Привет! Я твой крысёныш 🐭' : 'С возвращением! 🐭', 4000);
 }
 
-/* --- Перетаскивание --- */
 (function makeDraggable(){
   let dragging = false, moved = false;
   let startX = 0, startY = 0, origLeft = 0, origTop = 0;
@@ -1303,9 +1492,7 @@ function sayHello(){
     if(!dragging) return;
     dragging = false;
     companion.classList.remove('dragging');
-    if(!moved){
-      bubbleSay(TIPS[Math.floor(Math.random()*TIPS.length)]);
-    }
+    if(!moved) bubbleSay(TIPS[Math.floor(Math.random()*TIPS.length)]);
   }
   companion.addEventListener('mousedown', start);
   companion.addEventListener('touchstart', start, {passive:false});
@@ -1316,7 +1503,7 @@ function sayHello(){
 })();
 
 /* ============================================================
-   10. РИСОВАНИЕ
+   11. РИСОВАНИЕ
    ============================================================ */
 class Board {
   constructor(canvas){
@@ -1402,7 +1589,7 @@ $('dlCanvasBtn').onclick = () => {
 };
 
 /* ============================================================
-   11. ТЕГИ
+   12. ТЕГИ
    ============================================================ */
 let pendingTags = [];
 function renderTags(){
@@ -1433,13 +1620,12 @@ $('tagInput').addEventListener('keydown', e => {
 });
 
 /* ============================================================
-   12. РЕДАКТОР (форматирование)
+   13. РЕДАКТОР (форматирование)
    ============================================================ */
 function exec(cmd, val){
   document.execCommand(cmd, false, val || null);
   $('inpText').focus();
 }
-
 document.querySelectorAll('.tb-btn[data-cmd]').forEach(b =>
   b.onclick = () => exec(b.dataset.cmd));
 document.querySelectorAll('.tb-btn[data-color]').forEach(b =>
@@ -1447,21 +1633,14 @@ document.querySelectorAll('.tb-btn[data-color]').forEach(b =>
 
 $('fontFamily').onchange = e => exec('fontName', e.target.value);
 $('fontSize').onchange   = e => exec('fontSize', e.target.value);
-
-$('btnClearFormat').onclick = () => {
-  exec('removeFormat');
-};
+$('btnClearFormat').onclick = () => exec('removeFormat');
 
 $('btnHighlight').onclick = () => {
   const colors = ['#fff3a3','#c8f7c5','#cfe3ff','#ffd6e0','#ffe4b3'];
   const pick = prompt('Цвет маркера (hex):\n' + colors.join(', '), '#fff3a3');
-  if(pick){
-    // подсветка через inline стиль
-    document.execCommand('hiliteColor', false, pick);
-  }
+  if(pick) document.execCommand('hiliteColor', false, pick);
 };
 
-/* ---- Вставка таблицы ---- */
 $('btnTable').onclick = () => {
   const rows = parseInt(prompt('Сколько строк?', '3'), 10);
   const cols = parseInt(prompt('Сколько столбцов?', '3'), 10);
@@ -1478,7 +1657,6 @@ $('btnTable').onclick = () => {
   insertHTML(html);
 };
 
-/* ---- Вставка схемы ---- */
 $('btnScheme').onclick = () => {
   const raw = prompt(
     'Введите блоки схемы через → (стрелку) или через запятую:\n' +
@@ -1499,7 +1677,6 @@ $('btnScheme').onclick = () => {
 function insertHTML(html){
   const editor = $('inpText');
   editor.focus();
-  // если есть выделение — заменяем, иначе вставляем в каретку
   if(document.queryCommandSupported('insertHTML')){
     document.execCommand('insertHTML', false, html);
   } else {
@@ -1513,7 +1690,7 @@ function insertHTML(html){
 }
 
 /* ============================================================
-   13. МОДАЛКА
+   14. МОДАЛКА
    ============================================================ */
 const modal = $('modalBg');
 
@@ -1561,7 +1738,7 @@ $('cancelBtn').onclick = closeModal;
 modal.onclick = e => { if(e.target === modal) closeModal(); };
 
 /* ============================================================
-   14. ФАЙЛ
+   15. ФАЙЛ
    ============================================================ */
 const fileDrop = $('fileDrop');
 fileDrop.ondragover  = e => { e.preventDefault(); fileDrop.style.borderColor = '#4a6cf7'; };
@@ -1573,15 +1750,14 @@ fileDrop.ondrop = e => {
 function readTextFile(file){
   const r = new FileReader();
   r.onload = () => {
-    const editor = $('inpText');
-    editor.innerText = r.result;
+    $('inpText').innerText = r.result;
     fileDrop.innerHTML = `✅ Загружен: <b>${esc(file.name)}</b>`;
   };
   r.readAsText(file, 'UTF-8');
 }
 
 /* ============================================================
-   15. ФОТО → ТЕКСТ (улучшенный, с предобработкой)
+   16. ФОТО → ТЕКСТ
    ============================================================ */
 const photoInput = $('photoInput'), photoDrop = $('photoDrop');
 let photoFile = null;
@@ -1604,7 +1780,6 @@ function loadPhoto(file){
   $('ocrStatus').textContent = `Файл: ${file.name} (${(file.size/1024).toFixed(0)} КБ)`;
 }
 
-/* Предобработка: серый + контраст + ч/б + 2x масштаб */
 async function preprocessImage(file, opts = {}){
   const scale = opts.scale || 2;
   const contrast = opts.contrast || 1.6;
@@ -1636,12 +1811,10 @@ async function preprocessImage(file, opts = {}){
   });
 }
 
-/* OCR через Tesseract — печатный */
 async function ocrTesseract(blobOrFile, onProgress){
   const worker = await Tesseract.createWorker(['rus','eng'], 1, {
     logger: m => onProgress && onProgress(m)
   });
-  // PSM 6 — единый блок текста; PSM 1 — авто; для рукописи хуже, но хоть что-то
   try {
     await worker.setParameters({
       tessedit_pageseg_mode: '1',
@@ -1653,20 +1826,15 @@ async function ocrTesseract(blobOrFile, onProgress){
   return text;
 }
 
-/* OCR через TrOCR — рукописный (нейросеть) */
 async function ocrTrOCR(file, onProgress){
   const pipeline = await window.__transformersReady;
   onProgress && onProgress('Загрузка модели TrOCR (может занять минуту)…');
-
   const ocr = await pipeline('image-to-text', 'Xenova/trocr-base-handwritten');
-
-  // загрузить картинку как data URL и разбить на строки (упрощённо)
   const imgURL = await new Promise(res => {
     const r = new FileReader();
     r.onload = () => res(r.result);
     r.readAsDataURL(file);
   });
-
   onProgress && onProgress('Распознавание…');
   const result = await ocr(imgURL, { max_new_tokens: 64 });
   if(Array.isArray(result)) return result.map(r => r.generated_text).join('\n');
@@ -1723,7 +1891,7 @@ $('ocrBtn').onclick = async () => {
 };
 
 /* ============================================================
-   16. АУДИО → ТЕКСТ
+   17. АУДИО → ТЕКСТ
    ============================================================ */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null, recording = false;
@@ -1755,10 +1923,7 @@ recBtn.onclick = () => {
       if(e.results[i].isFinal) fin += t + ' ';
       else int += t;
     }
-    if(fin){
-      const editor = $('inpText');
-      editor.innerHTML += `<div>${esc(fin.trim())}</div>`;
-    }
+    if(fin) $('inpText').innerHTML += `<div>${esc(fin.trim())}</div>`;
     interimBox.textContent = int;
   };
   recognition.onerror = e => { interimBox.textContent = 'Ошибка: ' + e.error; stopRecognition(); };
@@ -1770,7 +1935,6 @@ recBtn.onclick = () => {
   recBtn.textContent = '⏹ Остановить запись';
 };
 
-/* ---- Загрузка аудиофайла + Whisper ---- */
 $('audioFileBtn').onclick = () => $('audioFileInput').click();
 
 $('audioFileInput').onchange = async e => {
@@ -1784,13 +1948,11 @@ $('audioFileInput').onchange = async e => {
 
   try {
     const pipeline = await window.__transformersReady;
-
     status.textContent = `Загрузка Whisper (${modelName})… первый раз долго`;
     barInner.style.width = '25%';
 
     const transcriber = await pipeline(
-      'automatic-speech-recognition',
-      modelName,
+      'automatic-speech-recognition', modelName,
       { progress_callback: p => {
         if(p.status === 'progress' && p.progress){
           barInner.style.width = Math.round(p.progress) + '%';
@@ -1801,15 +1963,12 @@ $('audioFileInput').onchange = async e => {
 
     status.textContent = 'Декодирование аудио (Whisper ждёт 16 kHz mono)…';
     const audioBuffer = await decodeAudioToMono16k(f);
-
     status.textContent = 'Распознавание речи…';
     barInner.style.width = '60%';
 
     const output = await transcriber(audioBuffer, {
-      language: 'russian',
-      task: 'transcribe',
-      chunk_length_s: 30,
-      stride_length_s: 5
+      language: 'russian', task: 'transcribe',
+      chunk_length_s: 30, stride_length_s: 5
     });
 
     const text = (output.text || '').trim();
@@ -1830,13 +1989,11 @@ $('audioFileInput').onchange = async e => {
   }
 };
 
-/* Декодировать аудиофайл в Float32Array 16kHz mono */
 async function decodeAudioToMono16k(file){
   const arrayBuffer = await file.arrayBuffer();
   const AC = window.AudioContext || window.webkitAudioContext;
   const ctx = new AC({ sampleRate: 16000 });
   const buf = await ctx.decodeAudioData(arrayBuffer.slice(0));
-  // если stereo — усреднить
   if(buf.numberOfChannels > 1){
     const L = buf.getChannelData(0);
     const R = buf.getChannelData(1);
@@ -1848,7 +2005,7 @@ async function decodeAudioToMono16k(file){
 }
 
 /* ============================================================
-   17. СОХРАНЕНИЕ
+   18. СОХРАНЕНИЕ
    ============================================================ */
 $('saveBtn').onclick = () => {
   const cls   = $('selClass').value;
@@ -1884,7 +2041,7 @@ $('saveBtn').onclick = () => {
 };
 
 /* ============================================================
-   18. СТАРТ
+   19. СТАРТ
    ============================================================ */
 (function boot(){
   const session = localStorage.getItem(SESSION_KEY);
