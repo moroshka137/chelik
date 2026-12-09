@@ -6,6 +6,22 @@
 <meta name="theme-color" content="#4a6cf7">
 <title>StudyNotes — умные конспекты</title>
 
+<!-- ПОДКЛЮЧЕНИЕ MATHJAX ДЛЯ КРАСИВЫХ ФОРМУЛ -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script type="module">
   import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
@@ -512,7 +528,9 @@
     </div>
 
     <div class="pane" id="pane-text">
-      <div style="font-size:13px;color:var(--muted)">Пишите текст и форматируйте его панелью ниже</div>
+      <div style="font-size:13px;color:var(--muted)">
+        Пишите текст. Для формул используйте LaTeX в знаках $...$ (например, $\frac{a}{b}$). Степени вида x^2 преобразуются автоматически.
+      </div>
     </div>
 
     <div class="pane" id="pane-file" style="display:none">
@@ -630,6 +648,7 @@
         <button class="tb-btn wide" id="btnClearFormat">✕ Формат</button>
       </div>
       <div class="editor" id="inpText" contenteditable="true"
+           spellcheck="false" autocorrect="off" autocapitalize="off"
            data-ph="Текст конспекта... Выделите фрагмент и примените стиль сверху"></div>
     </div>
 
@@ -665,6 +684,25 @@ function sanitizeHTML(html){
     });
   });
   return t.innerHTML;
+}
+
+/* --- МАГИЯ МАТЕМАТИКИ --- */
+// Рендеринг формул LaTeX
+function typesetMath(el) {
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise([el]).catch(err => console.warn('MathJax:', err));
+  }
+}
+
+// Автоматические степени и дроби
+function formatMathText(html) {
+  if(!html) return html;
+  // Превращаем ^2 в <sup>2</sup> и т.д.
+  return html
+    .replace(/\^(\d+)/g, '<sup>$1</sup>')
+    .replace(/\^([a-zA-Z])/g, '<sup>$1</sup>')
+    // Простенькие дроби 1/2, 3/4 (только если не в LaTeX)
+    .replace(/(?<!\\)\b(\d+)\/(\d+)\b/g, '<span class="fraction"><span>$1</span><span>$2</span></span>');
 }
 
 /* ============================================================
@@ -764,7 +802,7 @@ $('lPass').addEventListener('keydown', e => {
 });
 
 /* ============================================================
-   2. ВОССТАНОВЛЕНИЕ ПАРОЛЯ — улучшенный поиск
+   2. ВОССТАНОВЛЕНИЕ ПАРОЛЯ
    ============================================================ */
 let resetTarget = null;
 
@@ -1064,6 +1102,7 @@ function renderContent(){
     content.innerHTML = list.length ? list.map(renderNoteCard).join('')
       : emptyHTML('Пока ничего в избранном','Жмите ⭐ на карточке');
     bindNoteActions();
+    typesetMath(content);
     return;
   }
 
@@ -1077,6 +1116,7 @@ function renderContent(){
       ? notes.map(n => renderNoteCard({cls:cur.cls,subj:cur.subj,topic:cur.topic,...n})).join('')
       : emptyHTML('Здесь пока пусто','Нажмите «+ Конспект»');
     bindNoteActions();
+    typesetMath(content);
     return;
   }
 
@@ -1087,6 +1127,7 @@ function renderContent(){
     content.innerHTML = list.length ? list.map(renderNoteCard).join('')
       : emptyHTML('Ничего не найдено','Попробуйте другой запрос');
     bindNoteActions();
+    typesetMath(content);
     return;
   }
 
@@ -1102,6 +1143,7 @@ function renderContent(){
       </div>${all.slice(0,30).map(renderNoteCard).join('')}`;
   }
   bindNoteActions();
+  typesetMath(content);
 }
 
 function emptyHTML(title, sub){
@@ -1114,7 +1156,9 @@ function emptyHTML(title, sub){
 
 function renderNoteCard(n){
   const isHTML = /<[a-z][\s\S]*>/i.test(n.text || '');
-  const body = isHTML ? sanitizeHTML(n.text) : esc(n.text || '').replace(/\n/g,'<br>');
+  let body = isHTML ? sanitizeHTML(n.text) : esc(n.text || '').replace(/\n/g,'<br>');
+  body = formatMathText(body); // <-- Применяем степени и дроби
+
   return `
   <div class="note" data-id="${n.id}" data-cls="${n.cls}" data-subj="${esc(n.subj)}" data-topic="${esc(n.topic)}">
     <div class="acts">
@@ -1430,14 +1474,14 @@ let bubbleTimer = null;
 
 const TIPS = [
   'Не забудь сохранить конспект!',
+  'Для дробей пиши \\frac{a}{b} в знаках $!',
   'Используй теги — потом легче искать 🔍',
   'Попробуй граф связей — красиво! 🕸',
   'Запиши аудио — Whisper всё расшифрует 🎙️',
   'Жми ⭐ — лучшие конспекты в избранном',
-  'Таблицы и схемы делают конспект понятнее!',
+  'Степени x^2 автоматически станут x²!',
   'Рукописный текст? Выбери режим TrOCR ✍️',
   'Я всегда рядом, если что — кликни!',
-  'Можно экспортировать конспекты и поделиться 📤',
   'Разные шрифты помогают выделить главное 🎨'
 ];
 
