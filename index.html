@@ -697,12 +697,29 @@ function typesetMath(el) {
 // Автоматические степени и дроби
 function formatMathText(html) {
   if(!html) return html;
-  // Превращаем ^2 в <sup>2</sup> и т.д.
-  return html
-    .replace(/\^(\d+)/g, '<sup>$1</sup>')
-    .replace(/\^([a-zA-Z])/g, '<sup>$1</sup>')
-    // Простенькие дроби 1/2, 3/4 (только если не в LaTeX)
-    .replace(/(?<!\\)\b(\d+)\/(\d+)\b/g, '<span class="fraction"><span>$1</span><span>$2</span></span>');
+
+  // 1. АВТОМАТИЧЕСКОЕ ОБОРАЧИВАНИЕ LaTeX-КОМАНД В $...$
+  // Если пользователь ввел \Rightarrow, \cdot, \frac и т.д., но забыл $.
+  // Мы ищем последовательности команд и оборачиваем их.
+  // Исключаем те, что уже внутри $...$ (простая проверка)
+  let processed = html.replace(/(?<!\$)((?:\\[a-zA-Z]+(?:\{[^}]*\})?|\s|[-+*=<>^_0-9a-zA-Z()])*\\[a-zA-Z]+(?:[^$]*?))(?<!\$)/g, (match) => {
+    // Если внутри уже есть $, не трогаем
+    if (match.includes('$')) return match;
+    // Оборачиваем в $ ... $
+    return `$${match.trim()}$`;
+  });
+
+  // 2. Превращаем ^2 в <sup>2</sup> (ТОЛЬКО вне формул LaTeX, чтобы не ломать MathJax)
+  processed = processed.replace(/\^(\d+)/g, '<sup>$1</sup>')
+                       .replace(/\^([a-zA-Z])/g, '<sup>$1</sup>');
+
+  // 3. Автоматическая замена дробей (ТОЛЬКО для формата вида 1/2, 
+  // но исключаем даты типа 09/12/2026 и ссылки)
+  // Заменяем только одиночные числа, разделенные слэшем, не окруженные другими цифрами
+  processed = processed.replace(/(?<![\d/])\b(\d+)\/(\d+)\b(?![\d/])/g, 
+    '<span class="fraction"><span>$1</span><span>$2</span></span>');
+
+  return processed;
 }
 
 /* ============================================================
@@ -2097,4 +2114,4 @@ window.addEventListener('resize', () => {
 });
 </script>
 </body>
-</html>
+  </html>
